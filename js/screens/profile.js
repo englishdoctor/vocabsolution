@@ -3,7 +3,7 @@
 import { registerRoutes, on, openModal, closeModal, toast, canInstall, isStandalone } from '../app.js';
 import { getItem } from '../content.js';
 import { P, Srs, stageCounts, currentStreak, updateSettings, updateProfile, resetAll, exportJson, importJson } from '../store.js';
-import { isUnlocked } from '../access.js';
+import { isUnlocked, SALES } from '../access.js';
 import { speak, canSpeak } from '../speech.js';
 import { bn, esc, GOALS, STAGE_COLORS } from '../util.js';
 import { screen, card, section, btn, tag, emptyState, icon } from '../ui.js';
@@ -36,7 +36,7 @@ function me() {
     ${section('ব্যাজ')}<div class="grid3">${badges.map(([e, t, ok]) => card(`<p class="emoji-l">${ok ? e : '🔒'}</p><p class="small ${ok ? '' : 'muted'}">${t}</p>`,
       { accent: ok ? 'var(--gold)' : '' })).join('')}</div>
     ${isUnlocked() ? '' : card(`<div class="row"><span class="emoji-l">🔓</span><div class="grow"><b>পুরো অ্যাপ খুলুন</b>
-      <p class="muted small">সব ১১টি অধ্যায় মাত্র ২০০ টাকায়</p></div></div>${unlockButton()}`, { accent: 'var(--gold)' })}
+      <p class="muted small">সব ১১টি অধ্যায় মাত্র ${SALES.price}য়</p></div></div>${unlockButton()}`, { accent: 'var(--gold)' })}
     ${installCard()}
     <div class="card menu">${menu('bookmark', 'বুকমার্ক', '#/bookmarks')}
       ${menu('settings', 'সেটিংস', '#/settings')}${menu('info', 'অ্যাপ ও লেখক পরিচিতি', '#/about')}</div>`;

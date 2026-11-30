@@ -43,7 +43,7 @@ export const canOpen = (key) => isUnlocked() || isFreeKey(key);
 export const PARTLY_FREE = new Set(['ROOT_POWER', 'MEMORY_HOOKS', 'PARAPHRASE', 'WRITE']);
 export const moduleOpen = (id) => isUnlocked() || PARTLY_FREE.has(id);
 
-export const SALES = { price: '২০০ টাকা', whatsapp: '8801682888114', number: '01682888114', page: 'English Doctor' };
+export const SALES = { price: '৩০০ টাকা', whatsapp: '8801682888114', number: '01682888114', page: 'English Doctor' };
 
 /**
  * Payment section of the English Doctor website (englishdoctor.github.io). `?book=app` pre-selects
