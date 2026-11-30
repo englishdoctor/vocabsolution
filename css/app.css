@@ -333,3 +333,8 @@ input, textarea { font: inherit; color: inherit; }
 .onb-brand { gap: 12px; margin-bottom: 4px; }
 .boot-logo.small-logo { width: 48px; height: 48px; border-radius: 14px; font-size: 26px; box-shadow: 0 0 0 3px var(--gold); flex: none; }
 .onb { padding-top: calc(20px + env(safe-area-inset-top)); }
+.welcome { display: flex; align-items: center; gap: 10px; padding: 18px 16px 18px 20px; border-radius: 22px; color: #fff;
+  background: var(--hero-bg, linear-gradient(135deg, var(--navy), var(--navy2))); }
+.welcome-t { font-size: 1.35rem; font-weight: 700; line-height: 1.3; }
+.welcome-s { color: var(--gold); font-weight: 600; font-size: .98rem; }
+.welcome .icon-btn { color: #fff; }

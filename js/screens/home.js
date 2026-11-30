@@ -2,18 +2,13 @@
 import { registerRoutes, on, canInstall, install, isStandalone, isIos, openModal, resetLocal } from '../app.js';
 import { isUnlocked, FREE, PARTLY_FREE } from '../access.js';
 import { C, search, getItem, wordOfTheDay } from '../content.js';
-import { P, today, todayDone, dueKeys, currentStreak } from '../store.js';
+import { P, today } from '../store.js';
 import { bn, esc, MODULES, MOD, MODULE_BLURB, PART_TITLES, partColor, groupBy } from '../util.js';
 import { screen, card, ring, posChip, ipa, speakBtn, section, btn, emptyState, searchField, query, muted, icon } from '../ui.js';
-import { newItemsFor, itemRow } from './review.js';
+import { itemRow } from './review.js';
 import { shareButton } from '../share.js';
 
 export const moduleHref = (id) => (id === 'EXAM' ? '#/exam' : `#/module/${id}`);
-
-function greeting() {
-  const h = new Date().getHours();
-  return h >= 5 && h <= 11 ? 'শুভ সকাল' : h >= 12 && h <= 16 ? 'শুভ দুপুর' : h >= 17 && h <= 19 ? 'শুভ সন্ধ্যা' : 'শুভ রাত্রি';
-}
 
 export function installCard() {
   if (isStandalone()) return '';
@@ -31,12 +26,8 @@ on('install', () => install());
 
 function home() {
   const t = today();
-  const due = dueKeys().length;
-  const done = todayDone();
-  const streak = currentStreak();
   // The free version picks the word of the day from its open stories.
   const wod = isUnlocked() ? wordOfTheDay(t) : C.hooks.find((h) => h.id === FREE.hooks[t % FREE.hooks.length]);
-  const newAvailable = newItemsFor(P.goal, P.cards, 1).length > 0;
   // The free version starts people on the chapters that have open parts.
   const quick = !isUnlocked() ? ['MEMORY_HOOKS', 'ROOT_POWER', 'PARAPHRASE', 'WRITE'] : {
     job: ['EXAM', 'EQUIVALENTS', 'CONFUSED', 'WORD_BUILDING'],
@@ -45,22 +36,10 @@ function home() {
   }[P.goal] || ['MEMORY_HOOKS', 'COLLOCATIONS', 'CONFUSED', 'EQUIVALENTS'];
 
   const body = `
-    <div class="row hello">
-      <div class="grow"><h1 class="h-lg">${greeting()}${P.name ? `, ${esc(P.name)}` : ''}!</h1>
-      <p class="muted">আজও একটু একটু করে এগিয়ে যাই।</p></div>
-      <a class="icon-btn" href="#/search" aria-label="খুঁজুন">${icon('search')}</a>
-    </div>
-    <div class="hero">
-      ${ring(done / P.dailyGoal, 'var(--gold)', 84, 8, `<b class="on-dark">${bn(Math.min(done, P.dailyGoal))}/${bn(P.dailyGoal)}</b>`)}
-      <div class="grow">
-        <p class="on-dark-muted">আজকের লক্ষ্য</p>
-        <p class="hero-t">${done >= P.dailyGoal ? 'লক্ষ্য পূরণ! চমৎকার 🎉' : `আরও ${bn(P.dailyGoal - done)}টি বাকি`}</p>
-        <p class="gold-t">🔥 ${bn(streak)} দিনের Streak · ⭐ ${bn(P.xp)} XP</p>
-      </div>
-    </div>
-    <div class="grid2">
-      ${card(`<b>🔁 রিভিউ</b><p class="muted small">${due > 0 ? `${bn(due)}টি শব্দ অপেক্ষায়` : 'আজ কোনো রিভিউ নেই'}</p>`, { href: '#/session/due', accent: 'var(--tertiary)' })}
-      ${card(`<b>✨ নতুন পাঠ</b><p class="muted small">${newAvailable ? `${bn(P.dailyGoal)}টি নতুন শব্দ` : 'সব শব্দ শেখা হয়েছে!'}</p>`, { href: newAvailable ? '#/session/new' : '', accent: 'var(--secondary)' })}
+    <div class="welcome">
+      <div class="grow"><p class="welcome-t">Welcome${P.name ? `, ${esc(P.name)}` : ''}! 👋</p>
+        <p class="welcome-s">Learn words the smart way, one step a day.</p></div>
+      <a class="icon-btn on-dark" href="#/search" aria-label="খুঁজুন">${icon('search')}</a>
     </div>
     ${card(`
       <p class="label gold-l">আজকের শব্দ · Word of the Day</p>

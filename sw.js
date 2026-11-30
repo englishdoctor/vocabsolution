@@ -1,6 +1,6 @@
 // Offline support: every file of the app is cached on install, then served from the cache.
 // tools/pwa/build_pwa.py fills in VERSION and FILES.
-const VERSION = "e1d5bb2a0df5";
+const VERSION = "cd41f21eb44b";
 const CACHE = `vocabsolution-${VERSION}`;
 const FILES = [
  "./",
