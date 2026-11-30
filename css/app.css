@@ -330,3 +330,6 @@ input, textarea { font: inherit; color: inherit; }
   background: color-mix(in srgb, var(--gold) 12%, var(--container)); border: 1.5px dashed color-mix(in srgb, var(--gold) 65%, transparent); }
 .unlock-block p { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .unlock-block .ic { color: var(--secondary); }
+.onb-brand { gap: 12px; margin-bottom: 4px; }
+.boot-logo.small-logo { width: 48px; height: 48px; border-radius: 14px; font-size: 26px; box-shadow: 0 0 0 3px var(--gold); flex: none; }
+.onb { padding-top: calc(20px + env(safe-area-inset-top)); }
