@@ -174,22 +174,30 @@ on('vocab', (arg) => {
 
 // ---- chapter 9 ----------------------------------------------------------------------------------
 
+/** Topic names and sizes: from the whole book, or from free.json's paraTopics in the free version. */
+function topicsMeta() {
+  if (C.paraTopics) return C.paraTopics;
+  return [...groupBy(C.paraphrases, (p) => p.topicNo)].sort((x, y) => x[0] - y[0])
+    .map(([topicNo, l]) => ({ topicNo, topicEn: l[0].topicEn, topicBn: l[0].topicBn, count: l.length }));
+}
+
 function paraTopics() {
-  const by = groupBy(C.paraphrases, (p) => p.topicNo);
+  const metas = topicsMeta();
   const body = muted('IELTS Reading-এ প্রশ্নের শব্দ আর প্যাসেজের শব্দ প্রায় কখনো হুবহু এক থাকে না। প্রতিটি collocation-এর সাথে দুটি paraphrase শিখে একই ধারণার ভিন্ন রূপ চিনুন।') +
-    [...by.keys()].sort((a, b) => a - b).map((t, idx, keys) => {
-      const list = by.get(t);
+    metas.map((m, idx) => {
+      const list = C.paraphrases.filter((p) => p.topicNo === m.topicNo);
       const free = list.filter((p) => canOpen(`para:${p.id}`)).length;
       if (!free) {
-        const first = idx > 0 && by.get(keys[idx - 1]).some((p) => canOpen(`para:${p.id}`));
+        const prev = metas[idx - 1];
+        const first = prev && C.paraphrases.some((p) => p.topicNo === prev.topicNo && canOpen(`para:${p.id}`));
         return (first ? unlockBlock('সব ১২টি বিষয়ের ১,১৫২টি collocation ও Paraphrase Match কুইজ') : '') +
-          lockedRow(`${bn(t)}. ${list[0].topicEn}`, `${list[0].topicBn} · ${bn(list.length)}টি collocation`);
+          lockedRow(`${bn(m.topicNo)}. ${m.topicEn}`, `${m.topicBn} · ${bn(m.count)}টি collocation`);
       }
       const learned = list.filter((p) => isLearned(`para:${p.id}`)).length;
-      return card(`<div class="row">${ring(learned / list.length, C3(), 48, 5, `<b style="color:${C3()}">${bn(t)}</b>`)}<div class="grow">
-        <b style="color:${C3()}">${esc(list[0].topicEn)}</b><p>${esc(list[0].topicBn)}</p>
-        <p class="muted small">${isUnlocked() ? `${bn(list.length)}টি collocation · শেখা ${bn(learned)}টি` : `ফ্রি: ${bn(free)}টি · মোট ${bn(list.length)}টি`}</p></div></div>`,
-      { href: `#/para/${t}`, accent: C3() });
+      return card(`<div class="row">${ring(learned / m.count, C3(), 48, 5, `<b style="color:${C3()}">${bn(m.topicNo)}</b>`)}<div class="grow">
+        <b style="color:${C3()}">${esc(m.topicEn)}</b><p>${esc(m.topicBn)}</p>
+        <p class="muted small">${isUnlocked() ? `${bn(m.count)}টি collocation · শেখা ${bn(learned)}টি` : `ফ্রি: ${bn(free)}টি · মোট ${bn(m.count)}টি`}</p></div></div>`,
+      { href: `#/para/${m.topicNo}`, accent: C3() });
     }).join('');
   return screen({ ...head('PARAPHRASE'), body: `<div class="stack">${body}</div>` });
 }
@@ -213,7 +221,7 @@ function paraTopic(topic) {
         <div class="row"><span class="muted">${bn(c.number)}.</span><h3 class="h-sm grow" style="color:${C3()}">${esc(c.collocation)}</h3>${speakBtn(c.collocation)}</div>
         <div class="row wrap">${tag(c.structure, C3())}<b>${esc(c.meaningBn)}</b></div>
         ${c.paraphrases.map((x) => `<p style="color:var(--tertiary)">≈ ${esc(x)}</p>`).join('')}${learnChip(`para:${c.id}`)}`)).join('') +
-      (isUnlocked() ? '' : moreLocked(`এই বিষয়ের আরও ${bn(all.length - list.length)}টি collocation ও Paraphrase Match কুইজ`));
+      (isUnlocked() ? '' : moreLocked(`এই বিষয়ের আরও ${bn((topicsMeta().find((m) => m.topicNo === Number(topic))?.count || list.length) - list.length)}টি collocation ও Paraphrase Match কুইজ`));
   }
   return screen({ title: all[0].topicEn, subtitle: all[0].topicBn, accent: C3(),
     body: (isUnlocked() ? tabs(`pt:${topic}`, [`${bn(all.length)}টি collocation`, 'Paraphrase Match 🎯']) : '') + `<div class="stack">${body}</div>` });
@@ -256,7 +264,7 @@ function writeRows(group) {
       return card(`<div class="row"><h3 class="title grow">${esc(r[0])}</h3>${group !== 'task1' || s.columns.length !== 4 ? speakBtn(r[0].replace('…', '')) : ''}</div>
         ${r.slice(1).map((cell, j) => (cell ? `<p class="label">${esc(s.columns[j + 1] || '')}</p><p>${esc(cell)}</p>` : '')).join('')}`);
     }).join('');
-    if (group === 'academic' && !isUnlocked()) html += moreLocked(`আরও ${bn(s.rows.length - rows.length)}টি একাডেমিক বিকল্প`);
+    if (group === 'academic' && !isUnlocked()) html += moreLocked(`আরও ${bn((s.count ?? s.rows.length) - rows.length)}টি একাডেমিক বিকল্প`);
   });
   if (group === 'task2') {
     html += section('বিষয়ভিত্তিক শব্দজুটি · Topic Vocabulary', C3()) + C.writing.topicVocab.map((c) => card(`<b style="color:${C3()}">${esc(c.categoryBn)} · ${esc(c.categoryEn)}</b>

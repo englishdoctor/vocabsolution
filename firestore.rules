@@ -1,0 +1,72 @@
+rules_version = '2';
+// Firestore security rules for the English Doctor apps (Firebase project "password-to-english").
+// Paste the WHOLE file into Firebase console → Firestore Database → Rules → Publish.
+// It keeps every Password to English rule unchanged and adds the Vocabsolution ones.
+//
+// Shared
+//   admins/{email}             : who can open the admin panels. Created by hand in the console.
+// Password to English
+//   enrollments/{email}        : enrolled students, keyed by lower-case Gmail.
+//   content/{doc}              : the key for classes 4–24. Enrolled students only.
+//   users/{uid}                : each student's own progress.
+// Vocabsolution
+//   vocab_enrollments/{email}  : buyers of the full app, keyed by lower-case Gmail.
+//   vocab_content/{doc}        : the key for the full book. Enrolled buyers only.
+//   vocab_users/{uid}          : each learner's own progress.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function verified() {
+      return signedIn() && request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isAdmin() {
+      return verified() && exists(/databases/$(database)/documents/admins/$(myEmail()));
+    }
+    function isEnrolled() {
+      let path = /databases/$(database)/documents/enrollments/$(myEmail());
+      let e = get(path).data;
+      return verified() && exists(path) && e.active == true
+        && (e.get('expires', null) == null || e.expires > request.time);
+    }
+    function isVocabEnrolled() {
+      let path = /databases/$(database)/documents/vocab_enrollments/$(myEmail());
+      let e = get(path).data;
+      return verified() && exists(path) && e.active == true
+        && (e.get('expires', null) == null || e.expires > request.time);
+    }
+
+    match /admins/{email} {
+      allow read: if verified() && email == myEmail();
+      allow write: if false;
+    }
+
+    // ---- Password to English (unchanged) ----
+    match /enrollments/{email} {
+      allow get: if isAdmin() || (verified() && email == myEmail());
+      allow list, write: if isAdmin();
+    }
+    match /content/{doc} {
+      allow read: if isAdmin() || isEnrolled();
+      allow write: if isAdmin();
+    }
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+
+    // ---- Vocabsolution ----
+    match /vocab_enrollments/{email} {
+      allow get: if isAdmin() || (verified() && email == myEmail());
+      allow list, write: if isAdmin();
+    }
+    match /vocab_content/{doc} {
+      allow read: if isAdmin() || isVocabEnrolled();
+      allow write: if isAdmin();
+    }
+    match /vocab_users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+  }
+}

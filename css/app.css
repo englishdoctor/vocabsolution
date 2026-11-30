@@ -338,3 +338,19 @@ input, textarea { font: inherit; color: inherit; }
 .welcome-t { font-size: 1.35rem; font-weight: 700; line-height: 1.3; }
 .welcome-s { color: var(--gold); font-weight: 600; font-size: .98rem; }
 .welcome .icon-btn { color: #fff; }
+
+/* ---- buying steps and login ---- */
+.steps { list-style: none; counter-reset: s; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.steps li { counter-increment: s; position: relative; padding: 12px 12px 12px 48px; border-radius: 14px; background: var(--container); display: flex; flex-direction: column; gap: 6px; }
+.steps li::before { content: counter(s); position: absolute; left: 12px; top: 12px; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--gold); color: #0D2C54; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+.steps li.done::before { content: '✓'; background: var(--correct); color: #fff; }
+.btn.google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+.btn.google .g { font: 700 1.1rem/1 Arial, sans-serif; color: #4285F4; }
+.en { font-family: system-ui, sans-serif; overflow-wrap: anywhere; }
+.account .row .btn { min-height: 40px; padding: 8px 14px; }
+.admin-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--variant); }
+.admin-row:last-child { border-bottom: 0; }
+.ok-box { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--correct) 16%, transparent); color: var(--on); }
+.bad-box { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--wrong) 16%, transparent); color: var(--on); }
+.field select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--outline); background: var(--surface); color: var(--on); font: inherit; }

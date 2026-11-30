@@ -142,6 +142,8 @@ export function recordExam(set, score, byType, wrongKeys) {
     }, score * 2, 0);
   });
 }
+/** Replaces the whole progress document (after merging with the copy saved in the account). */
+export const replaceProgress = (p) => update(() => ({ ...fresh(), ...p, onboarded: true, settings: P.settings }));
 export const updateSettings = (patch) => update((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
 export const updateProfile = (patch, opts) => update((p) => ({ ...p, ...patch }), opts);
 export const resetAll = () => update((p) => ({

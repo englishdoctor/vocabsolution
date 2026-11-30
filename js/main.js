@@ -1,5 +1,6 @@
 // Entry point: loads every screen module, maps chapter routes, starts the app.
-import { start, registerRoutes, replace } from './app.js';
+import { start, registerRoutes, replace, onBoot, render } from './app.js';
+import { bootUnlock, cloudInit, onCloudChange } from './cloud.js';
 import './ui.js';
 import './share.js';
 import './lock.js';
@@ -11,6 +12,7 @@ import './screens/learn3.js';
 import './screens/exam.js';
 import './screens/profile.js';
 import './screens/onboarding.js';
+import './screens/admin.js';
 import { getRoute } from './app.js';
 import { hookKeys } from './screens/learn1.js';
 
@@ -46,4 +48,6 @@ document.addEventListener('touchend', (e) => {
   }
 }, { passive: true });
 
-start();
+onBoot(bootUnlock);
+onCloudChange(render);
+start().then(() => cloudInit());

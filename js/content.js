@@ -1,25 +1,26 @@
-// Loads the offline book content (the same JSON files the Android app ships) and builds the
-// reviewable cards. Mirrors data/ContentRepository.kt.
+// Book content and the reviewable cards built from it. Mirrors data/ContentRepository.kt.
+// content/free.json holds the free part (plus names and counts for locked rows); the whole book is
+// in locked.enc.json and replaces it once a buyer's account unlocks it (see cloud.js).
 import { MCQ_TYPE_BN, OPTION_LABELS } from './util.js';
 
-const FILES = {
-  suffixes: 'suffixes', prefixes: 'prefixes', analyses: 'word_analysis', multiplying: 'multiplying_words',
-  roots: 'root_families', hooks: 'memory_hooks', pairs: 'confused_pairs', synAnts: 'synonyms_antonyms',
-  oneWords: 'one_word', mcqs: 'mcq', collocations: 'collocations', collocationMistakes: 'collocation_mistakes',
-  listeningWords: 'listening_words', mapWords: 'map_words', numberTips: 'number_tips', spellingTraps: 'spelling_traps',
-  signposts: 'signposts', passages: 'reading_passages', paraphrases: 'paraphrases', writing: 'writing',
-};
-
-export const C = {};
+export const C = { full: false };
 
 export async function loadContent() {
-  await Promise.all(Object.entries(FILES).map(async ([k, f]) => {
-    const r = await fetch(`content/${f}.json`);
-    if (!r.ok) throw new Error(`content/${f}.json: ${r.status}`);
-    C[k] = await r.json();
-  }));
+  const r = await fetch('content/free.json');
+  if (!r.ok) throw new Error(`content/free.json: ${r.status}`);
+  Object.assign(C, await r.json());
   buildItems();
 }
+
+/** Replaces the free part with the whole book (after decrypting locked.enc.json). */
+export function applyFullContent(full) {
+  Object.assign(C, full, { full: true });
+  delete C.paraTopics;
+  buildItems();
+}
+
+/** Number of words in a root family, also for the free version's shortened families. */
+export const familyCount = (f) => f.count ?? f.rootPlusSuffix.length + f.prefixPlusRoot.length;
 
 const item = (key, module, title, posName, subtitle, answer, detail = '', speak = title) => ({
   key, module, title, pos: posName ?? null, subtitle, answer, detail, speak,
@@ -35,7 +36,7 @@ function buildItems() {
   C.analyses.forEach((s) => a.push(item(`analysis:${s.id}`, 'WORD_BUILDING', s.word, s.pos, 'শব্দটি ভাঙুন', s.meaningBn, s.parts.join(' + '))));
   C.roots.forEach((f) => [...f.rootPlusSuffix, ...f.prefixPlusRoot].forEach((w) =>
     a.push(item(`root:${f.id}:${w.word}`, 'ROOT_POWER', w.word, w.pos, `মূল: ${f.root}`, w.meaningBn))));
-  C.hooks.forEach((h) => a.push(item(`hook:${h.id}`, 'MEMORY_HOOKS', h.word, h.pos, `${h.ipa} · ${h.bnPronunciation}`, h.meaningBn,
+  C.hooks.filter((h) => !h.stub).forEach((h) => a.push(item(`hook:${h.id}`, 'MEMORY_HOOKS', h.word, h.pos, `${h.ipa} · ${h.bnPronunciation}`, h.meaningBn,
     `ধ্বনি-সূত্র: ${h.soundHookBn}\nমূল সূত্র: ${h.keyCueBn}`)));
   C.pairs.forEach((p) => a.push(item(`pair:${p.id}`, 'CONFUSED', `${p.a.word} vs ${p.b.word}`, null, 'পার্থক্য কী?',
     `${p.a.word}: ${p.a.meaningBn}\n${p.b.word}: ${p.b.meaningBn}`, p.differenceBn, `${p.a.word}, ${p.b.word}`)));

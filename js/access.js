@@ -25,15 +25,9 @@ const free = new Set([
 export const isFreeKey = (key) => free.has(key);
 
 // ---- unlock state --------------------------------------------------------------------------------
-// Set by the account layer (Firebase) once a purchase is confirmed. Until that is connected the app
-// runs as the free version. On localhost only, localStorage "vs.devUnlock" = "1" opens everything
-// for testing.
+// True once the whole book has been decrypted for a buyer's account (cloud.js).
 let unlocked = false;
-const devHost = ['localhost', '127.0.0.1'].includes(location.hostname);
-function devUnlock() {
-  try { return devHost && localStorage.getItem('vs.devUnlock') === '1'; } catch { return false; }
-}
-export const isUnlocked = () => unlocked || devUnlock();
+export const isUnlocked = () => unlocked;
 export function setUnlocked(v) { unlocked = !!v; }
 
 /** Can this card be opened right now? */
@@ -52,4 +46,7 @@ export const SALES = { price: '৩০০ টাকা', whatsapp: '8801682888114
  * TrxID and the Gmail they log in with.
  */
 export const PAYMENT_URL = 'https://englishdoctor.github.io/?book=app#pay';
-export const payHref = () => PAYMENT_URL;
+/** The payment link; with the signed-in Gmail the website fills in the "অ্যাপে লগইনের ইমেইল" field. */
+export function payHref(email = '') {
+  return email ? PAYMENT_URL.replace('#pay', `&email=${encodeURIComponent(email)}#pay`) : PAYMENT_URL;
+}

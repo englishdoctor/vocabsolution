@@ -1,6 +1,6 @@
 // Part 1: Word Building (ch. 1), Root Power (ch. 2), Memory Hooks (ch. 3).
 import { registerRoutes, on, openModal, ls, render, replace } from '../app.js';
-import { C, rootFor } from '../content.js';
+import { C, rootFor, familyCount } from '../content.js';
 import { P, setNote, isLearned, learnMany } from '../store.js';
 import { canOpen, isUnlocked, FREE } from '../access.js';
 import { bn, esc, escBr, pos, partColor, shuffle, MOD, CORRECT } from '../util.js';
@@ -78,12 +78,12 @@ function rootList() {
       const open = isUnlocked() || FREE.roots[f.id];
       if (!open) {
         const first = !fams.slice(0, idx).some((x) => !(isUnlocked() || FREE.roots[x.id]));
-        return (first ? unlockBlock(`আরও ${bn(C.roots.length - Object.keys(FREE.roots).length)}টি শব্দ-পরিবার, মোট ২,৬৯৪টি শব্দ`) : '') + lockedRow(f.root, `${bn(words.length)}টি শব্দ`);
+        return (first ? unlockBlock(`আরও ${bn(C.roots.length - Object.keys(FREE.roots).length)}টি শব্দ-পরিবার, মোট ২,৬৯৪টি শব্দ`) : '') + lockedRow(f.root, `${bn(familyCount(f))}টি শব্দ`);
       }
       const learned = words.filter((w) => isLearned(`root:${f.id}:${w.word}`)).length;
-      const sub = isUnlocked() ? `${bn(words.length)}টি শব্দ · শেখা ${bn(learned)}টি` : `ফ্রি: ${bn(FREE.roots[f.id].length)}টি শব্দ · মোট ${bn(words.length)}টি`;
+      const sub = isUnlocked() ? `${bn(words.length)}টি শব্দ · শেখা ${bn(learned)}টি` : `ফ্রি: ${bn(FREE.roots[f.id].length)}টি শব্দ · মোট ${bn(familyCount(f))}টি`;
       return card(`<div class="row"><div class="grow"><h3 class="h-sm" style="color:${color}">${esc(f.root)}</h3>
-        <p class="muted small">${sub}</p></div>${ring(learned / words.length, color, 40, 4)}</div>`, { href: `#/root/${f.id}` });
+        <p class="muted small">${sub}</p></div>${ring(learned / familyCount(f), color, 40, 4)}</div>`, { href: `#/root/${f.id}` });
     }).join('')}`;
   return screen({ ...head('ROOT_POWER'), body: `<div class="stack">${body}</div>` });
 }
@@ -106,11 +106,11 @@ function rootDetail(id) {
         <b style="color:${pos(w.pos).css}">${esc(w.word)}</b><span>${esc(w.meaningBn)}</span></button>${learnIcon(key)}</div>`;
     }).join('')}</div>`;
   }).join('');
-  const lockedCount = free ? familyWords(f).length - free.size : 0;
+  const lockedCount = free ? familyCount(f) - free.size : 0;
   const body = `${chipFilter(`root:${id}`, ['noun', 'verb', 'adjective', 'adverb'], (p) => `${pos(p).symbol} ${pos(p).bn}`)}
     ${newKeys.length ? btn(`পরের ${bn(Math.min(10, newKeys.length))}টি শব্দ রিভিউতে যোগ করুন`, 'root-add', { arg: id, cls: 'wide' }) : ''}
     ${sections}${lockedCount > 0 ? moreLocked(`এই পরিবারের আরও ${bn(lockedCount)}টি শব্দ`) : ''}`;
-  return screen({ title: f.root, subtitle: `শব্দ-পরিবার · ${bn(familyWords(f).length)}টি শব্দ`, accent: color, body: `<div class="stack">${body}</div>` });
+  return screen({ title: f.root, subtitle: `শব্দ-পরিবার · ${bn(familyCount(f))}টি শব্দ`, accent: color, body: `<div class="stack">${body}</div>` });
 }
 on('root-add', (id) => {
   const f = C.roots.find((x) => x.id === id);

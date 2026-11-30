@@ -6,10 +6,11 @@ import { P, Srs, stageCounts, currentStreak, updateSettings, updateProfile, rese
 import { isUnlocked, SALES } from '../access.js';
 import { speak, canSpeak } from '../speech.js';
 import { bn, esc, GOALS, STAGE_COLORS } from '../util.js';
-import { screen, card, section, btn, tag, emptyState, icon } from '../ui.js';
+import { screen, card, section, btn, tag, emptyState, icon, muted } from '../ui.js';
 import { itemRow } from './review.js';
 import { itemHref, installCard } from './home.js';
-import { purchaseHtml, unlockButton } from '../lock.js';
+import { purchaseHtml, unlockButton, buySteps, googleBtn } from '../lock.js';
+import { CLOUD } from '../cloud.js';
 
 const VERSION = '1.0.0';
 
@@ -30,17 +31,36 @@ function me() {
       <p class="gold-t">⭐ ${bn(P.xp)} XP · লেভেল ${bn(1 + Math.floor(P.xp / 500))}</p>
       <p class="on-dark">🔥 বর্তমান Streak ${bn(currentStreak())} দিন · সর্বোচ্চ ${bn(P.bestStreak)} দিন</p>
       <p class="on-dark-muted">${isUnlocked() ? '✅ পূর্ণ সংস্করণ' : '🔓 ফ্রি সংস্করণ'}</p></div>
+    ${accountCard()}
     <div class="grid3">${[['শেখা শব্দ', learned], ['স্থায়ী', counts[Srs.MASTERED]], ['পরীক্ষা', P.examHistory.length]]
       .map(([l, v]) => card(`<p class="h-sm primary-t">${bn(v)}</p><p class="small">${l}</p>`)).join('')}</div>
     ${section('১-৩-৭-৩০ অগ্রগতি')}<div class="wrap">${[1, 2, 3, 4, 5].map((s) => tag(`${Srs.STAGE_NAMES[s]}: ${bn(counts[s])}`, STAGE_COLORS[s])).join('')}</div>
     ${section('ব্যাজ')}<div class="grid3">${badges.map(([e, t, ok]) => card(`<p class="emoji-l">${ok ? e : '🔒'}</p><p class="small ${ok ? '' : 'muted'}">${t}</p>`,
       { accent: ok ? 'var(--gold)' : '' })).join('')}</div>
-    ${isUnlocked() ? '' : card(`<div class="row"><span class="emoji-l">🔓</span><div class="grow"><b>পুরো অ্যাপ খুলুন</b>
-      <p class="muted small">সব ১১টি অধ্যায় মাত্র ${SALES.price}য়</p></div></div>${unlockButton()}`, { accent: 'var(--gold)' })}
     ${installCard()}
     <div class="card menu">${menu('bookmark', 'বুকমার্ক', '#/bookmarks')}
+      ${CLOUD.admin ? menu('settings', 'অ্যাডমিন প্যানেল', '#/admin') : ''}
       ${menu('settings', 'সেটিংস', '#/settings')}${menu('info', 'অ্যাপ ও লেখক পরিচিতি', '#/about')}</div>`;
   return screen({ title: 'আমি', subtitle: goal, backTo: false, body: `<div class="stack">${body}</div>` });
+}
+
+/** Login state and the full version: how to buy, or who it is unlocked for. */
+function accountCard() {
+  const u = CLOUD.user;
+  const e = CLOUD.enrolled;
+  const head = u ? `<p class="small">লগইন: <b class="en">${esc(u.email)}</b></p>` : '';
+  if (isUnlocked()) {
+    const exp = e && e.expMs ? ` · মেয়াদ ${bn(new Date(e.expMs).toLocaleDateString('en-GB'))} পর্যন্ত` : '';
+    return card(`<div class="row"><span class="emoji-l">✅</span><div class="grow"><b>পুরো অ্যাপ খোলা আছে</b>
+      <p class="muted small">${CLOUD.admin && !e ? 'অ্যাডমিন' : `পূর্ণ সংস্করণ${exp}`}</p></div></div>${head}
+      ${u ? `<div class="row">${btn('🔄 আবার যাচাই করুন', 'recheck', { cls: 'outline' })}${btn('লগআউট', 'signout', { cls: 'text' })}</div>` : ''}`,
+    { accent: 'var(--correct)', cls: 'account' });
+  }
+  if (['loading', 'checking'].includes(CLOUD.status)) return card(muted('অ্যাকাউন্ট যাচাই করা হচ্ছে…'), { cls: 'account' });
+  return card(`<div class="row"><span class="emoji-l">🔓</span><div class="grow"><b>পুরো অ্যাপ খুলুন · ${SALES.price}</b>
+      <p class="muted small">সব ১১টি অধ্যায়, যেকোনো ডিভাইসে একই Gmail দিয়ে</p></div></div>
+    ${CLOUD.status === 'offline' && !u ? muted('লগইন করতে ইন্টারনেট সংযোগ লাগবে।') : buySteps()}
+    ${u ? btn('লগআউট', 'signout', { cls: 'text' }) : ''}`, { accent: 'var(--gold)', cls: 'account' });
 }
 
 function bookmarks() {

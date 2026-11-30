@@ -14,6 +14,9 @@ let modalHtml = null;
 
 export const registerRoutes = (r) => Object.assign(routes, r);
 export const getRoute = (name) => routes[name];
+const bootHooks = [];
+/** Work to finish after the content loads and before the first screen (e.g. unlocking). */
+export const onBoot = (fn) => bootHooks.push(fn);
 /** Click handler for elements with data-act="name"; called as fn(arg, element, event). */
 export const on = (name, fn) => { acts[name] = fn; };
 /** Input handler for elements with data-input="name"; called as fn(value, element). */
@@ -66,7 +69,7 @@ export function render() {
   const view = document.getElementById('app');
   const route = parseRoute();
   let html;
-  if (!P.onboarded && route.name !== 'about') {
+  if (!P.onboarded && !['about', 'admin', 'setup'].includes(route.name)) {
     html = routes.onboarding();
   } else {
     const fn = routes[route.name] || routes.home;
@@ -177,6 +180,7 @@ export async function start() {
       <button class="btn" onclick="location.reload()">আবার চেষ্টা করুন</button><pre>${esc(e.message)}</pre></div>`;
     return;
   }
+  for (const f of bootHooks) await f();
   render();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
